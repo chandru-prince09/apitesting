@@ -1,0 +1,187 @@
+<div class="registration-wrapper">
+  <div class="registration-card">
+    
+    
+    
+    
+
+    <div class="card-header">
+      <h1 class="title">Member Registration</h1>
+      <p class="subtitle">Please fill in the details below to complete your registration.</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="registration-form">
+      
+      
+      <div class="form-group">
+        <label for="companyType">Company Type</label>
+        <div class="select-wrapper">
+          <select id="companyType" formControlName="companyType">
+            <option value="" disabled selected>Select company type</option>
+            <option *ngFor="let item of companyType" [value]="item.key">
+              {{ item.value }}
+            </option>
+          </select>
+          <div class="select-arrow"></div>
+        </div>
+      </div>
+
+      
+      <div class="form-group">
+        <label for="sector">Business Sector</label>
+        <div class="select-wrapper">
+          <select id="sector" formControlName="sector">
+            <option value="" disabled selected>Select business sector</option>
+            <option *ngFor="let item of sector" [value]="item.id">
+              {{ item.name }}
+            </option>
+          </select>
+          <div class="select-arrow"></div>
+        </div>
+      </div>
+      
+
+
+      <div class="form-group">
+        <label for="countryList">Country</label>
+        <div class="select-wrapper">
+          <select id="countryList" formControlName="countryList">
+            <option value="" disabled selected>Select your country</option>
+            <option *ngFor="let item of countryList" [value]="item.countryInfoId">
+              {{item.name}}
+              {{item.code}}
+              {{item.phonecode}}
+              
+
+              
+
+            </option>
+          </select>
+          <div class="select-arrow"></div>
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <div class="phone-group">
+          <select class="country-code" formControlName="country" id="country">
+            <option *ngFor="let item of countryList" [value]="item.dialCode">
+              {{ item.dialCode }}
+            </option>
+          </select>
+
+          <input
+            id="phone"
+            type="text"
+            placeholder="Enter phone number"
+            formControlName="phone"
+            class="phone-input"
+          />
+        </div>
+      </div>
+
+      <!-- OTP -->
+      <div class="otp-container">
+        <span class="otp-title">Send OTP via</span>
+        <div class="radio-group">
+          <label
+            class="radio-item"
+            *ngFor="let item of textService"
+            [for]="'otp_' + item.key"
+          >
+            <input
+              type="radio"
+              [id]="'otp_' + item.key"
+              formControlName="textServiceType"
+              name="textServiceType"   
+              [value]="item.key"
+            />
+            <span>{{ item.value }}</span>
+          </label>
+        </div>
+      </div>
+
+    
+    
+
+      
+      <div class="form-group">
+        <label for="employeeList">Employee Count</label>
+        <div class="select-wrapper">
+          <select id="employeeList" formControlName="employeeList">
+            <option value="" disabled selected>Select employee count</option>
+            <option *ngFor="let item of employeeList" [value]="item.key">
+              {{ item.value }} 
+            </option>
+          </select>
+          <div class="select-arrow"></div>
+        </div>
+      </div>
+
+      <div class="form-group plan-section">
+        <label>Choose a plan</label>
+        <div class="plan-grid">
+          <div 
+            *ngFor="let item of subscriptionPlan" 
+            class="plan-card" 
+            [class.selected]="registerForm.get('subscriptionPlan')?.value === item.subscriptionPlanInfoId"
+            (click)="registerForm.patchValue({subscriptionPlan: item.subscriptionPlanInfoId})"
+          >
+            <h3 class="plan-name">{{ item.name }}</h3>
+            
+            <div class="plan-details" *ngIf="item.price !== 'Contact Us'">
+              <div class="plan-price">
+                <span class="currency">£</span>
+                <span class="amount">{{ item.price }}</span>
+              </div>
+              <p class="plan-billing">per User<br>per Month</p>
+              
+              <div class="plan-selector">
+                <div class="radio-circle">
+                  <div class="inner-circle"></div>
+                </div>
+                <span>Choose Plan</span>
+              </div>
+            </div>
+
+            <div class="plan-details enterprise" *ngIf="item.price === 'Contact Us'">
+              <button type="button" class="contact-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h6"></path></svg>
+                Contact Us
+              </button>
+            </div>
+            
+            <input 
+              type="radio" 
+              [id]="'plan_' + item.subscriptionPlanInfoId" 
+              formControlName="subscriptionPlan" 
+              [value]="item.subscriptionPlanInfoId"
+              class="hidden-radio"
+            >
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="form-group ip-section">
+        <label>System Diagnostics</label>
+        <div class="ip-container">
+          <button type="button" class="ip-btn" (click)="fetchIp()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12" y2="20"></line></svg>
+            <span>Get IP Address</span>
+          </button>
+          <div class="ip-display" *ngIf="ipAddress">
+            <span class="ip-label">Your IP:</span>
+            <span class="ip-value">{{ ipAddress }}</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="!registerForm.valid">
+        <span>Register Member</span>
+      </button>
+
+    </form>
+  </div>
+</div>
